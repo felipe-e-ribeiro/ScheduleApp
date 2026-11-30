@@ -17,6 +17,7 @@ from app.auth import make_confirm_token
 from app.config import settings
 from app.db import engine
 from app.models import Habit, Occurrence, OccurrenceStatus, User
+from app.push import send_to_user as push_to_user
 from app.telegram import send_message
 
 TZ = ZoneInfo(settings.timezone)
@@ -80,7 +81,25 @@ def _notify(session: Session, habit: Habit, occ: Occurrence) -> None:
         except httpx.HTTPStatusError as exc:
             print(f"[tick] falha ao notificar user_id={habit.user_id} habit_id={habit.id}: {exc}")
     else:
-        print(f"[tick] habit_id={habit.id} (user_id={habit.user_id}) sem Telegram vinculado, pulando notificacao")
+        print(f"[tick] habit_id={habit.id} (user_id={habit.user_id}) sem Telegram vinculado, pulando Telegram")
+
+    # Push nos aparelhos do usuario (PWA), no mesmo ritmo do Telegram (cada
+    # retry vibra de novo). O botao "Confirmar" da notificacao usa o mesmo
+    # token assinado do link do Telegram (sem login). Falha nunca derruba o job.
+    try:
+        push_to_user(
+            session,
+            habit.user_id,
+            {
+                "title": f"{'Hora de' if occ.notify_count == 0 else 'Ainda pendente:'} {habit.name}",
+                "body": f"{occ.scheduled_at.strftime('%H:%M')} · confirme quando fizer",
+                "url": f"/confirm?occurrence={occ.id}&token={token}",
+                "tag": f"occ-{occ.id}",
+                "confirm": {"occurrence": occ.id, "token": token},
+            },
+        )
+    except Exception as exc:
+        print(f"[tick] falha no push user_id={habit.user_id} habit_id={habit.id}: {exc}")
 
     occ.notify_count += 1
     occ.last_notified_at = _now_naive()

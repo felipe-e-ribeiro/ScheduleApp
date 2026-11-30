@@ -102,3 +102,20 @@ class Occurrence(SQLModel, table=True):
     notify_count: int = Field(default=0)
     last_notified_at: datetime | None = Field(default=None)
     confirmed_at: datetime | None = Field(default=None)
+
+
+class PushSubscription(SQLModel, table=True):
+    """Um aparelho (navegador/app instalado) com notificacao push ativa.
+    O endpoint e' unico: o mesmo aparelho trocando de conta passa a ser do
+    usuario que ativou por ultimo."""
+
+    __tablename__ = "push_subscriptions"
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", index=True)
+    endpoint: str = Field(unique=True)
+    p256dh: str
+    auth: str
+    label: str | None = Field(default=None)
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    last_ok_at: datetime | None = Field(default=None)

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import AppNotifications from '../components/AppNotifications'
 import TopNav from '../components/TopNav'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -7,7 +8,7 @@ import { ApiError } from '../lib/api'
 import type { TelegramLinkCode } from '../lib/types'
 
 export default function ProfilePage() {
-  const { username, telegramLinked, refresh } = useAuth()
+  const { username, telegramLinked, pushDevices, refresh } = useAuth()
   const { showToast } = useToast()
   const [generating, setGenerating] = useState(false)
   const [linkCode, setLinkCode] = useState<TelegramLinkCode | null>(null)
@@ -59,9 +60,10 @@ export default function ProfilePage() {
           </button>
         </div>
 
-        {!telegramLinked && (
+        {!telegramLinked && pushDevices === 0 && (
           <div className="mb-3 text-[12px]" style={{ color: 'var(--text-faint)' }}>
-            Sem vínculo, o pulse não consegue te notificar — cadastro de hábitos fica bloqueado até vincular.
+            Sem Telegram e sem notificação em algum aparelho, o pulse não consegue te avisar — cadastro de hábitos
+            fica bloqueado até ligar um dos dois.
           </div>
         )}
 
@@ -88,6 +90,8 @@ export default function ProfilePage() {
           </div>
         )}
       </div>
+
+      <AppNotifications />
     </div>
   )
 }

@@ -3,6 +3,7 @@ from sqlmodel import Session, select
 
 from app.auth import get_current_user
 from app.db import get_session
+from app.push import has_devices as has_push_devices
 from app.models import Habit, HabitType, User
 from app.schemas import HabitCreate, HabitRead, HabitUpdate
 
@@ -30,10 +31,11 @@ def list_habits(
 
 @router.post("", response_model=HabitRead)
 def create_habit(payload: HabitCreate, user: User = Depends(get_current_user), session: Session = Depends(get_session)):
-    if not user.telegram_chat_id:
+    # Precisa de pelo menos um canal pra avisar: Telegram ou um aparelho com push.
+    if not user.telegram_chat_id and not has_push_devices(session, user.id):
         raise HTTPException(
             status_code=400,
-            detail="Vincule seu Telegram na página de Perfil antes de cadastrar um hábito.",
+            detail="Vincule seu Telegram ou ative as notificações em um aparelho (página de Perfil) antes de cadastrar um hábito.",
         )
 
     habit = Habit(**payload.model_dump(), user_id=user.id)

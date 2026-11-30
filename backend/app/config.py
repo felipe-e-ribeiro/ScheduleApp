@@ -16,6 +16,14 @@ class Settings(BaseSettings):
 
     secret_key: str = "change-me"
 
+    # Web Push (VAPID). Sem as duas chaves o push fica desligado. Geradas
+    # uma vez (P-256, base64url: publica = ponto nao comprimido, privada =
+    # 32 bytes) e guardadas no pulse-app-secrets; trocar invalida os aparelhos.
+    vapid_public_key: str = ""
+    vapid_private_key: str = ""
+    # Os servicos de push so' aceitam https: ou mailto:. Vazio = URL publica.
+    vapid_subject: str = ""
+
     # So' usados como seed do admin bootstrap (migration cria a linha em
     # `users` a partir daqui) -- depois disso, login sempre busca o usuario
     # real no banco, essas vars nao autenticam mais nada diretamente.

@@ -10,6 +10,7 @@ interface AuthContextValue {
   role: UserRole | null
   isAdmin: boolean
   telegramLinked: boolean
+  pushDevices: number
   login: (username: string, password: string) => Promise<void>
   logout: () => Promise<void>
   refresh: () => Promise<void>
@@ -22,6 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [username, setUsername] = useState<string | null>(null)
   const [role, setRole] = useState<UserRole | null>(null)
   const [telegramLinked, setTelegramLinked] = useState(false)
+  const [pushDevices, setPushDevices] = useState(0)
 
   const refresh = useCallback(async () => {
     try {
@@ -29,6 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUsername(res.username)
       setRole(res.role)
       setTelegramLinked(res.telegram_linked)
+      setPushDevices(res.push_devices ?? 0)
       setStatus('authenticated')
     } catch {
       setUsername(null)
@@ -57,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ status, username, role, isAdmin: role === 'admin', telegramLinked, login, logout, refresh }}
+      value={{ status, username, role, isAdmin: role === 'admin', telegramLinked, pushDevices, login, logout, refresh }}
     >
       {children}
     </AuthContext.Provider>

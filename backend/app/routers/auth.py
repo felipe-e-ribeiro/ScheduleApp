@@ -13,7 +13,7 @@ from app.auth import (
 )
 from app.config import settings
 from app.db import get_session
-from app.models import Invite, User, UserRole
+from app.models import Invite, PushSubscription, User, UserRole
 from app.schemas import RegisterRequest
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -87,11 +87,12 @@ def logout(response: Response):
 
 
 @router.get("/me")
-def me(user: User = Depends(get_current_user)):
+def me(user: User = Depends(get_current_user), session: Session = Depends(get_session)):
     """Usado pelo frontend pra saber, ao carregar a pagina, se a sessao ainda e valida."""
     return {
         "ok": True,
         "username": user.username,
         "role": user.role,
         "telegram_linked": user.telegram_chat_id is not None,
+        "push_devices": len(session.exec(select(PushSubscription.id).where(PushSubscription.user_id == user.id)).all()),
     }

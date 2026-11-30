@@ -66,6 +66,22 @@ Dono/único usuário: Felipe. Uso pessoal, single-tenant, sem multiusuário.
   de manhã). Validado no backend (`425 Too Early`) e replicado no
   frontend pra feedback instantâneo sem round-trip.
 
+## App instalável (PWA) e push (2026-11-29)
+
+- `frontend/public/manifest.webmanifest` + `sw.js` + `icons/`: instala pelo
+  Chrome (Android/desktop) ou Safari no iPhone (Compartilhar → Adicionar à
+  Tela de Início). Perfil → "App e notificações" ativa o push por aparelho.
+- Web Push (VAPID, `pywebpush`, sem Firebase): `backend/app/push.py`. O
+  `tick.py` manda push junto com o Telegram, a cada aviso e retry. A
+  notificação tem **✓ Confirmar**: o service worker chama
+  `POST /api/occurrences/confirm` com o mesmo token assinado do Telegram
+  (sem abrir o app). No iPhone não aparece botão: o toque abre /confirm.
+- Cadastro de hábito exige **Telegram ou pelo menos um aparelho com push**.
+- `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY` vêm do `pulse-app-secrets`
+  (`tools-infra/tools/pulse/scripts/vault-vapid.sh`, gera uma vez; trocar
+  invalida os aparelhos). Subject = `FRONTEND_BASE_URL` (precisa ser https;
+  local em http usa placeholder).
+
 ## Convenção importante: datetime "naive local"
 
 `Occurrence.scheduled_at`, `last_notified_at` e `confirmed_at` são
@@ -138,6 +154,7 @@ backend/app/
     occurrences.py       confirmar/desfazer (token e admin), today, trava
     stats.py            streak/aderencia/heatmap por habito
   telegram.py           envio via Bot API (so envio, sem webhook)
+  push.py               Web Push (VAPID) pros aparelhos do usuario
 
 frontend/src/
   pages/                LoginPage, DashboardPage (Medicacao/Treinos via

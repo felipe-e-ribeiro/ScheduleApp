@@ -75,7 +75,7 @@ export function logout() {
 }
 
 export function me() {
-  return request<{ ok: true; username: string; role: UserRole; telegram_linked: boolean }>('/api/auth/me')
+  return request<{ ok: true; username: string; role: UserRole; telegram_linked: boolean; push_devices: number }>('/api/auth/me')
 }
 
 export function register(token: string, username: string, password: string) {
@@ -115,6 +115,37 @@ export function revokeInvite(id: number) {
 
 export function createTelegramLinkCode() {
   return request<TelegramLinkCode>('/api/profile/telegram/link-code', { method: 'POST' })
+}
+
+// ---------------------------------------------------------------------------
+// perfil -- push (PWA)
+// ---------------------------------------------------------------------------
+
+export interface PushDevice {
+  id: number
+  label: string | null
+  created_at: string
+  last_ok_at: string | null
+}
+
+export function pushStatus() {
+  return request<{ enabled: boolean; public_key: string; devices: PushDevice[] }>('/api/profile/push')
+}
+
+export function pushSubscribe(sub: PushSubscriptionJSON, label: string) {
+  return request<{ ok: true }>('/api/profile/push/subscribe', { method: 'POST', body: JSON.stringify({ ...sub, label }) })
+}
+
+export function pushUnsubscribe(endpoint: string) {
+  return request<{ ok: true }>('/api/profile/push/unsubscribe', { method: 'POST', body: JSON.stringify({ endpoint }) })
+}
+
+export function pushRemoveDevice(id: number) {
+  return request<{ ok: true }>(`/api/profile/push/devices/${id}`, { method: 'DELETE' })
+}
+
+export function pushTest() {
+  return request<{ sent: number }>('/api/profile/push/test', { method: 'POST' })
 }
 
 // ---------------------------------------------------------------------------
